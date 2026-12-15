@@ -18,6 +18,7 @@ export default function CatalogPage() {
   const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const [copiedCat, setCopiedCat] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
 
   useEffect(() => {
@@ -47,6 +48,15 @@ export default function CatalogPage() {
       e.category.toLowerCase().includes(q)
     )
     .sort((a, b) => a.product_code.localeCompare(b.product_code));
+
+  const copyProductLink = (e: React.MouseEvent, url: string, id: string) => {
+    e.preventDefault();
+    e.stopPropagation();
+    navigator.clipboard.writeText(url).then(() => {
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(null), 2000);
+    });
+  };
 
   const copyLink = (cat: string) => {
     const url = cat === "All"
@@ -249,9 +259,31 @@ export default function CatalogPage() {
                       {new Date(entry.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                     </div>
 
-                    {/* Download button */}
-                    <div style={{ marginTop: "12px", backgroundColor: "#0e6b3a", color: "white", borderRadius: "8px", padding: "9px", textAlign: "center", fontSize: "12px", fontWeight: 600, letterSpacing: "0.04em" }}>
-                      View / Download PDF
+                    {/* Download + Copy buttons */}
+                    <div style={{ marginTop: "12px", display: "flex", gap: "8px" }}>
+                      <div style={{ flex: 1, backgroundColor: "#0e6b3a", color: "white", borderRadius: "8px", padding: "9px", textAlign: "center", fontSize: "12px", fontWeight: 600, letterSpacing: "0.04em" }}>
+                        View / Download
+                      </div>
+                      <button
+                        onClick={(e) => copyProductLink(e, entry.file_url, entry.id)}
+                        title="Copy PDF link"
+                        style={{
+                          flexShrink: 0,
+                          width: "36px",
+                          backgroundColor: copiedId === entry.id ? "#0e6b3a" : "#f0f0f0",
+                          color: copiedId === entry.id ? "white" : "#555",
+                          border: "none",
+                          borderRadius: "8px",
+                          cursor: "pointer",
+                          fontSize: "15px",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          transition: "all 0.15s",
+                        }}
+                      >
+                        {copiedId === entry.id ? "✓" : "🔗"}
+                      </button>
                     </div>
                   </div>
                 </div>
